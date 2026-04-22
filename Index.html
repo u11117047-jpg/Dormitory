@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>宿舍企劃：專屬福利與選品</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #000; color: #d4af37; font-family: 'Noto Serif TC', serif; line-height: 1.6; min-height: 100vh; position: relative; }
+        
+        /* 星星背景 */
+        .stars-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle var(--d) infinite ease-in-out; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.2); } }
+
+        /* 頂部導覽列 (模仿圖片) */
+        .app-header {
+            width: 100%; height: 50px; background: linear-gradient(180deg, #222 0%, #000 100%);
+            border-bottom: 1px solid #8e6d13; display: flex; align-items: center; justify-content: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .app-header .title { color: #f1d279; font-size: 14px; letter-spacing: 5px; font-weight: 600; }
+
+        .container { width: 92%; max-width: 480px; margin: 0 auto; position: relative; z-index: 10; padding: 30px 0; }
+
+        h1 { font-size: 24px; font-weight: 900; letter-spacing: 5px; color: #f1d279; text-align: center; margin-bottom: 30px; }
+
+        /* 為什麼要有宿舍？ */
+        .intro-box {
+            background: rgba(15, 15, 15, 0.8); border: 1px solid #8e6d13; padding: 20px; border-radius: 8px; margin-bottom: 30px;
+            box-shadow: 0 0 15px rgba(142, 109, 19, 0.2);
+        }
+        .intro-title { font-size: 18px; font-weight: 900; color: #f1d279; margin-bottom: 10px; display: block; }
+        .intro-text { font-size: 14px; color: #ccc; line-height: 1.8; }
+
+        /* 摺疊面板樣式 */
+        .accordion-header { 
+            font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(90deg, #8e6d13, transparent);
+            padding: 12px 15px; margin-top: 15px; border-left: 3px solid #f1d279;
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+        }
+        .arrow { font-size: 12px; transition: transform 0.3s; opacity: 0.6; }
+        .active .arrow { transform: rotate(180deg); opacity: 1; color: #f1d279; }
+
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1); background: rgba(5, 5, 5, 0.9); }
+        .accordion-content.show { max-height: 2500px; border-bottom: 1px solid #1a1a1a; }
+
+        .content-body { padding: 20px 15px; }
+        .item-card { background: #0a0a0a; border: 1px solid #1a1a1a; padding: 18px; margin-bottom: 15px; }
+        .item-header { font-size: 16px; font-weight: 600; color: #e5c060; margin-bottom: 8px; display: block; }
+        
+        .os-box { font-size: 13px; color: #8e6d13; background: rgba(142, 109, 19, 0.05); padding: 10px; border-left: 2px solid #555; margin-top: 5px; line-height: 1.8; }
+
+        /* 刮刮樂特效 */
+        .scratch-container { position: relative; width: 100%; height: 140px; background: #111; margin-top: 10px; border: 1px dashed #444; overflow: hidden; }
+        .scratch-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 15px; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 10; touch-action: none; }
+
+        /* 福利標籤與區塊優化間距 */
+        .tag-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .tag { background: #1a1a1a; color: #e5c060; padding: 8px 16px; font-size: 12px; border: 0.5px solid #333; }
+        .special-box { background: #111; padding: 20px; border-left: 2px solid #f1d279; margin-top: 20px; line-height: 2.0; }
+
+        .footer { text-align: center; margin-top: 60px; font-size: 13px; color: rgba(142, 109, 19, 0.5); padding-bottom: 40px; }
+        .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }
+    </style>
+</head>
+<body>
+
+<div class="stars-container" id="stars"></div>
+
+<div class="app-header">
+    <div class="title">COMING SOON</div>
+</div>
+
+<div class="container">
+    <h1>公司宿舍•近期開啟</h1>
+
+    <div class="intro-box">
+        <span class="intro-title">為什麼要提供宿舍？</span>
+        <div class="intro-text">
+            考慮到外縣市、以及住家裡的寶寶們偶爾想來上班可以住宿。<br><br>
+            與其為了省錢去住青旅、三溫暖或網咖，我們更在乎妳的<span style="color:#f1d279;">「安全性」</span>。很多地方禁止飲酒後入內，且旅館早上 10 點就退房，對早上才下班的妳來說真的太辛苦了。<span class="emoji"> (｡ ́︿ ̀｡)</span>
+        </div>
+    </div>
+
+    <div class="accordion-header" onclick="toggleAccordion(this, 'stay-content')">
+        STAY. 宿舍規劃與收費 <span class="arrow">▼</span>
+    </div>
+    <div id="stay-content" class="accordion-content">
+        <div class="content-body">
+            <div class="item-card">
+                <span style="font-size: 22px; font-weight: 900; color: #f1d279;">500 - 650 / 日</span>
+                <div class="os-box">
+                    • 目前規劃「有電梯、有警衛」宿舍，安全第一。<br>
+                    • 雲端表格填寫住宿時間，彈性安排。<br>
+                    (價格含清潔費、一次性床單。若姊妹同住費用可議) —— <span class="emoji">小灰姑娘 ◉‿◉</span>
+                </div>
+            </div>
+            <div class="item-card">
+                <span class="item-header">✨ 宿舍專屬福利：到府美甲/髮妝</span>
+                <div class="os-box">
+                    • <span style="color:#f1d279;">深夜到府美甲優惠：</span>已與美感極佳的美甲師洽談，敬請期待！ <span class="emoji">ʕ •ᴥ•ʔ</span><br>
+                    • <span style="color:#f1d279;">宿舍髮妝優惠：</span>目前正在努力洽談中。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-header" onclick="toggleAccordion(this, 'shop-content')">
+        SHOP. 宿舍原價商品•不用跟店家買貴好幾倍的商品 <span class="arrow">▼</span>
+    </div>
+    <div id="shop-content" class="accordion-content">
+        <div class="content-body">
+            <div class="item-card"><span class="item-header">各式款式單簇假睫毛</span><div class="os-box">(大約 13¥ 一盒 10 排)</div></div>
+            <div class="item-card"><span class="item-header">🌟🌟🌟 鼻撐 (挺鼻神器)</span><div class="os-box">所有人都以為我鼻子是整的，其實是戴了這個啦 <span class="emoji">o(^▽^)o</span></div></div>
+            <div class="item-card"><span class="item-header">🌟🌟 髮片推薦</span><div class="os-box">短髮救星！不想接髮的人我大推，可以幫妳們用。</div></div>
+            <div class="item-card"><span class="item-header">Nu Bra、無膠胸貼、薄開衫</span><div class="os-box">這個我會再去測看看便宜好用的牌子。</div></div>
+            <div class="item-card"><span class="item-header">藥品類 (猛健樂、調經藥...)</span><div class="os-box">我拿到的會比較便宜，可比價後決定。</div></div>
+            
+            <div class="scratch-container" id="scratch-bag">
+                <div class="scratch-content">
+                    <span style="color:#f1d279; font-weight:900; font-size:15px; line-height: 1.6;">長得像大牌的小包、項鍊 (懂得都懂 ◉‿◉)<br>閨蜜家在大陸開的高品質工廠，品質好、價格低，但是需等待配送時間</span>
+                </div>
+                <canvas id="canvas-bag"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-header" onclick="toggleAccordion(this, 'free-content')">
+        FREE. 宿舍免費小福利 <span class="arrow">▼</span>
+    </div>
+    <div id="free-content" class="accordion-content">
+        <div class="content-body">
+            <div class="item-card">
+                <span class="item-header">上班裝備免費借用</span>
+                <div class="os-box">
+                    免費借上班的禮服 & 鞋子 & 包包 (size 依現場為準)。<br>
+                    離開時留下來我會清洗。<br>
+                    (但不要偷幹走我的衣服 <span class="emoji">(｡ ́︿ ̀｡)</span> 求求了)
+                </div>
+            </div>
+
+            <div class="tag-container">
+                <span class="tag">直板夾 / 波浪夾</span><span class="tag">瀏海夾</span><span class="tag">髮膠</span>
+                <span class="tag">胸貼清洗劑</span><span class="tag">香水</span><span class="tag">鞋子除臭噴霧</span>
+                <span class="tag">高跟鞋防磨墊</span><span class="tag">肩帶鏈條</span><span class="tag">精靈耳貼</span><span class="tag">解酒藥</span><span class="tag">等等...</span>
+            </div>
+            
+            <div class="special-box">
+                <span style="color:#f1d279; font-weight:600; font-size: 15px;">🛒 零食推車與飲料</span><br>
+                <div style="margin-top: 10px; color: #bbb; font-size: 14px;">
+                    備有正常與低卡零食。飲料必備：Fin、蜂蜜水、蔓越莓汁。
+                </div>
+            </div>
+
+            <div class="special-box" style="border-left-color: #8e6d13;">
+                <span style="color:#f1d279; font-weight:600; font-size: 15px;">💬 地獄陪罵服務</span><br>
+                <div style="margin-top: 10px; color: #bbb; font-size: 14px; line-height: 1.8;">
+                    我可以用很惡毒的言語，陪妳一起罵妳討厭的人 <span class="emoji">◉‿◉</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-header" onclick="toggleAccordion(this, 'money-content')">
+        MONEY. 額外賺錢機會 <span class="arrow">▼</span>
+    </div>
+    <div id="money-content" class="accordion-content">
+        <div class="content-body">
+            <div class="item-card">
+                <span class="item-header">專屬客源介紹 ◉‿◉</span>
+                <div class="os-box">
+                    我有認識一些想買原味、想付錢被揍的客人，<br>如果這些是在妳可以接受的範圍內，我可以介紹給妳。<br><br>
+                    (但我目前手上的客人都被朋友們預訂光了)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Thread: 狂抽客人嫩腚 soednfg 👈🏻<br>
+        ig: 即將開啟<br>
+        日後會再更新功能與排錯（最近有點忙(｡ ́︿ ̀｡)）
+    </div>
+</div>
+
+<script>
+    // 星星背景生成
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 70; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2 + 1;
+        star.style.width = `${size}px`; star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`; star.style.top = `${Math.random() * 100}%`;
+        star.style.setProperty('--d', `${Math.random() * 3 + 2}s`);
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        starsContainer.appendChild(star);
+    }
+
+    function toggleAccordion(header, contentId) {
+        const content = document.getElementById(contentId);
+        header.classList.toggle('active');
+        content.classList.toggle('show');
+        if (contentId === 'shop-content' && content.classList.contains('show')) {
+            initScratch('canvas-bag', 'scratch-bag');
+        }
+    }
+
+    function initScratch(canvasId, containerId) {
+        const canvas = document.getElementById(canvasId);
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById(containerId);
+        setTimeout(() => {
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+            ctx.fillStyle = '#222'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#f1d279'; ctx.font = 'bold 15px serif'; ctx.textAlign = 'center';
+            ctx.fillText('✨ 刮開查看神秘商店 ✨', canvas.width/2, canvas.height/2 + 5);
+        }, 300);
+
+        let isDrawing = false;
+        function scratch(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+            const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI * 2); ctx.fill();
+        }
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('touchstart', () => isDrawing = true);
+        window.addEventListener('mouseup', () => isDrawing = false);
+        window.addEventListener('touchend', () => isDrawing = false);
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('touchmove', scratch);
+    }
+</script>
+
+</body>
+</html>
